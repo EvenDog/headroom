@@ -59,7 +59,11 @@ A limit row shows its label, a bar, its amount, and the time until it resets.
   `4h 12m`, `2d 5h`, `17d`, `3mo 17d`, or `1y 2mo`, and leave out a next unit of zero. `m` is minutes and
   `mo` is calendar months. The same format reads how long ago an account last updated and when a
   limit burning fast would run out.
-- Hover over a bar to see where your current pace lands at reset. The same pace drives the
+- Below each bar, Headroom estimates when you’ll run out or says **On track until reset**.
+  Five-hour sessions use the last 15–30 minutes of readings kept in memory. Until enough readings
+  arrive, and for longer limits, Headroom uses average usage since the window started. Estimates
+  disappear for stale readings, spent limits, and windows without enough data.
+- Hover over a bar to see where the full-window average lands at reset. That average also drives the
   [notifications](settings.md).
 - A tick on the bar marks where it would be by now at an even pace through the window: under Used
   at the share of the window that has passed, under Left at the rest. It moves with the clock. A limit

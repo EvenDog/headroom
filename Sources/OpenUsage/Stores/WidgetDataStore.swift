@@ -26,6 +26,12 @@ final class WidgetDataStore {
     private static let slowProviderRefreshThreshold: TimeInterval = 10
     static let defaultProviderRefreshTimeout: TimeInterval = 120
 
+    private var sessionReadings: [String: SessionReadings] = [:]
+
+    func recentRate(for descriptor: WidgetDescriptor) -> Double? {
+        sessionReadings[descriptor.id]?.rate
+    }
+
     var snapshots: [String: ProviderSnapshot] = [:] {
         didSet { latchBurningFast() }
     }
@@ -136,6 +142,9 @@ final class WidgetDataStore {
         let previous = providersByID
         providersByID = Dictionary(uniqueKeysWithValues: providers.map { ($0.provider.id, $0) })
         let ids = Set(providersByID.keys)
+        let retained = Set(ids.filter { providersByID[$0] === previous[$0] }
+            .flatMap { registry.descriptors(for: $0).map(\.id) })
+        sessionReadings = sessionReadings.filter { retained.contains($0.key) }
         for (id, task) in inFlight where providersByID[id] !== previous[id] { task.cancel() }
         inFlight = inFlight.filter { providersByID[$0.key] === previous[$0.key] }
         let next = snapshots.filter { ids.contains($0.key) }
@@ -283,6 +292,7 @@ final class WidgetDataStore {
     func replaceProvider(_ provider: ProviderRuntime, snapshot: ProviderSnapshot) {
         let id = provider.provider.id
         inFlight.removeValue(forKey: id)?.cancel()
+        for descriptor in registry.descriptors(for: id) { sessionReadings[descriptor.id] = nil }
         providersByID[id] = provider
         store(snapshot, for: id)
     }
@@ -290,6 +300,14 @@ final class WidgetDataStore {
     private func store(_ snapshot: ProviderSnapshot, for providerID: String) {
         backoffs[providerID] = nil
         snapshots[providerID] = snapshot
+        for descriptor in registry.descriptors(for: providerID) {
+            let reading = data(for: descriptor)
+            if reading.periodDurationMs == MetricPeriod.sessionMs {
+                sessionReadings[descriptor.id, default: SessionReadings()].record(reading, at: snapshot.refreshedAt)
+            } else {
+                sessionReadings[descriptor.id] = nil
+            }
+        }
         cache.save(snapshots)
     }
 

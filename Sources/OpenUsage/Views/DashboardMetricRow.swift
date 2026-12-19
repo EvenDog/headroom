@@ -4,6 +4,7 @@ struct DashboardMetricRow: View {
     let model: DashboardRowModel
     var onToggleMeterStyle: (() -> Void)?
     var onToggleResetDisplay: (() -> Void)?
+    var forecast: String?
     var paceTooltip: String?
     var valueTooltip: String?
     var resetTooltip: String?
@@ -18,16 +19,27 @@ struct DashboardMetricRow: View {
         Group {
             switch model.mark {
             case .bar(let fill, let severity, let value, let reset, let isUsedUp):
-                HStack(spacing: DashboardGrid.columnGap) {
-                    label
-                        .frame(width: DashboardGrid.labelWidth, alignment: .leading)
-                    LevelIndicator(fill: fill, severity: severity, paceMark: model.paceMark)
-                        .frame(height: DashboardGrid.levelHeight)
-                        .hoverTooltip(paceTooltip)
-                    valueText(value, severity: severity)
-                        .frame(width: DashboardGrid.valueWidth, alignment: .trailing)
-                    resetText(reset, isUsedUp: isUsedUp)
-                        .frame(width: model.showsClockTimes ? DashboardGrid.clockResetWidth : DashboardGrid.resetWidth, alignment: .trailing)
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: DashboardGrid.columnGap) {
+                        label
+                            .frame(width: DashboardGrid.labelWidth, alignment: .leading)
+                        LevelIndicator(fill: fill, severity: severity, paceMark: model.paceMark)
+                            .frame(height: DashboardGrid.levelHeight)
+                            .hoverTooltip(paceTooltip)
+                        valueText(value, severity: severity)
+                            .frame(width: DashboardGrid.valueWidth, alignment: .trailing)
+                        resetText(reset, isUsedUp: isUsedUp)
+                            .frame(width: model.showsClockTimes ? DashboardGrid.clockResetWidth : DashboardGrid.resetWidth, alignment: .trailing)
+                    }
+                    .frame(minHeight: DashboardGrid.rowHeight)
+                    if let forecast {
+                        Text(forecast)
+                            .font(Self.resetFont)
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                            .padding(.leading, DashboardGrid.labelWidth + DashboardGrid.columnGap)
+                            .padding(.bottom, DashboardGrid.captionGap)
+                    }
                 }
                 .opacity(model.isFaded ? 0.5 : 1)
             case .value(let text, let detail, let severity):

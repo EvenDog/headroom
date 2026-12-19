@@ -5,6 +5,7 @@ struct DashboardLiveRow: View {
     var resetClaim: ResetClaimService?
     var breakdown: UsageBreakdown?
     var accountStatus = AccountStatus()
+    var recentRate: Double?
     var snapshotDate: Date?
     var onToggleMeterStyle: (() -> Void)?
     var onToggleResetDisplay: (() -> Void)?
@@ -31,6 +32,7 @@ struct DashboardLiveRow: View {
             model: line.data.dashboardRow(now: now),
             onToggleMeterStyle: line.data.hasMeterStyleToggle ? onToggleMeterStyle : nil,
             onToggleResetDisplay: onToggleResetDisplay,
+            forecast: snapshotDate.flatMap { line.data.forecastText(at: $0, now: now, recentRate: recentRate) },
             paceTooltip: line.data.paceTooltip(now: now),
             valueTooltip: line.data.meterStyleTooltip,
             resetTooltip: line.data.resetTooltip(now: now),

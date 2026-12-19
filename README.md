@@ -11,6 +11,7 @@ balances, all in one panel.
 
 What this fork adds:
 
+- **Usage estimates.** See how long each limit is likely to last or whether it should last until reset.
 - **Stacked menu bar bars.** Pick up to three limits in Settings → Display → Menu Bar Bars and see
   them as thin bars stacked in the menu bar.
 - **A Settings window.** Settings and account management open in their own window, with an
